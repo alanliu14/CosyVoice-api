@@ -1,5 +1,13 @@
---extra-index-url https://download.pytorch.org/whl/cu121
+# ⚠️  WARNING: This requirements.txt is for RTX 50 series ONLY!
+# ⚠️  For RTX 30/40 series, use: requirements-rtx30-40.txt
+# ⚠️  Mixed GPU deployments require separate environments!
+
+# RTX 50 series support (CUDA 12.8/12.9, SM 12.0)
+--extra-index-url https://download.pytorch.org/whl/cu128
 --extra-index-url https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/onnxruntime-cuda-12/pypi/simple/ # https://github.com/microsoft/onnxruntime/issues/21684
+
+# For RTX 50 series development/nightly (optional):
+# --extra-index-url https://download.pytorch.org/whl/nightly/cu129
 conformer==0.3.2
 deepspeed==0.15.1; sys_platform == 'linux'
 diffusers==0.29.0
@@ -19,8 +27,9 @@ modelscope==1.20.0
 networkx==3.1
 omegaconf==2.3.0
 onnx==1.16.0
-onnxruntime-gpu==1.18.0; sys_platform == 'linux'
-onnxruntime==1.18.0; sys_platform == 'darwin' or sys_platform == 'win32'
+# Updated for RTX 50 series
+onnxruntime-gpu>=1.19.0; sys_platform == 'linux'
+onnxruntime>=1.19.0; sys_platform == 'darwin' or sys_platform == 'win32'
 openai-whisper==20231117
 protobuf==4.25
 pyarrow==18.1.0
@@ -29,12 +38,37 @@ pyworld==0.3.4
 rich==13.7.1
 soundfile==0.12.1
 tensorboard==2.14.0
-tensorrt-cu12==10.0.1; sys_platform == 'linux'
-tensorrt-cu12-bindings==10.0.1; sys_platform == 'linux'
-tensorrt-cu12-libs==10.0.1; sys_platform == 'linux'
-torch==2.3.1
-torchaudio==2.3.1
+# TensorRT for RTX 50 series
+tensorrt-cu12>=10.3.0; sys_platform == 'linux'
+tensorrt-cu12-bindings>=10.3.0; sys_platform == 'linux'
+tensorrt-cu12-libs>=10.3.0; sys_platform == 'linux'
+# RTX 50 series compatible versions (SM 12.0 support)
+torch>=2.7.0
+torchaudio>=2.7.0
 transformers==4.40.1
 uvicorn==0.30.0
 wetext==0.0.4
 wget==3.2
+
+# Additional packages for enhanced functionality  
+# ttsfrd: Install from local wheel (see INSTALL_GPU.md)
+peft>=0.17.0
+accelerate>=1.10.0
+
+# Performance testing dependencies (for performance_test.sh)
+# Note: These are system packages, install separately:
+# sudo apt-get install curl jq bc
+
+# ===========================================
+# RTX 50 Series GPU Support (2025)
+# ===========================================
+# Requirements for RTX 5090/5080/5070 Ti:
+# - NVIDIA Driver: >= 576.57
+# - CUDA Toolkit: >= 12.8 (recommended 12.9)
+# - Compute Capability: SM 12.0 (Blackwell)
+# 
+# For bleeding-edge RTX 50 support, use nightly builds:
+# pip install --pre torch torchvision torchaudio --index-url https://download.pytorch.org/whl/nightly/cu129
+#
+# NOTE: RTX 50 series requires separate environment from RTX 30/40 series
+# due to different CUDA requirements

@@ -29,9 +29,11 @@ try:
     use_ttsfrd = True
 except ImportError:
     print("failed to import ttsfrd, use wetext instead")
-    from wetext import Normalizer as ZhNormalizer
-    from wetext import Normalizer as EnNormalizer
     use_ttsfrd = False
+
+# 总是导入wetext作为fallback
+from wetext import Normalizer as ZhNormalizer
+from wetext import Normalizer as EnNormalizer
 from cosyvoice.utils.file_utils import logging
 from cosyvoice.utils.frontend_utils import contains_chinese, replace_blank, replace_corner_mark, remove_bracket, spell_out_number, split_paragraph, is_only_punctuation
 
@@ -62,12 +64,31 @@ class CosyVoiceFrontEnd:
         self.allowed_special = allowed_special
         self.use_ttsfrd = use_ttsfrd
         if self.use_ttsfrd:
-            self.frd = ttsfrd.TtsFrontendEngine()
-            ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-            assert self.frd.initialize('{}/../../pretrained_models/CosyVoice-ttsfrd/resource'.format(ROOT_DIR)) is True, \
-                'failed to initialize ttsfrd resource'
-            self.frd.set_lang_type('pinyinvg')
-        else:
+            try:
+                self.frd = ttsfrd.TtsFrontendEngine()
+                ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+                resource_path = '{}/../../pretrained_models/CosyVoice-ttsfrd/resource'.format(ROOT_DIR)
+                
+                # 检查resource目录是否存在
+                if not os.path.exists(resource_path):
+                    print(f"Warning: ttsfrd resource directory not found at {resource_path}")
+                    print("Falling back to wetext for text normalization")
+                    self.use_ttsfrd = False
+                else:
+                    init_success = self.frd.initialize(resource_path)
+                    if not init_success:
+                        print("Warning: failed to initialize ttsfrd resource")
+                        print("Falling back to wetext for text normalization") 
+                        self.use_ttsfrd = False
+                    else:
+                        self.frd.set_lang_type('pinyinvg')
+            except Exception as e:
+                print(f"Warning: ttsfrd initialization failed: {e}")
+                print("Falling back to wetext for text normalization")
+                self.use_ttsfrd = False
+        
+        # 如果ttsfrd不可用，初始化wetext
+        if not self.use_ttsfrd:
             self.zh_tn_model = ZhNormalizer(remove_erhua=False)
             self.en_tn_model = EnNormalizer()
             self.inflect_parser = inflect.engine()
